@@ -34,6 +34,12 @@ button{cursor:pointer;min-height:48px}.convert{background:#0ea5e9;border:0;font-
  <div class="sub">Simple • Fast • Free • Offline</div>
  <label for="amount">المبلغ</label>
  <input id="amount" type="number" value="1000" min="0" step="any" inputmode="decimal">
+ <section class="result" aria-live="polite">
+  <small>المبلغ بعد التحويل</small>
+  <strong id="result">0.00</strong>
+  <small id="resultCurrency">MYR</small>
+  <div class="actions"><button id="copy" type="button">نسخ النتيجة</button><button id="clear" type="button">مسح المبلغ</button></div>
+ </section>
  <label for="from">من عملة</label>
  <div class="currency-row">
   <select id="from"><option value="EGP">EGP 🇪🇬</option><option value="MYR">MYR 🇲🇾</option><option value="USD">USD 🇺🇸</option><option value="SAR">SAR 🇸🇦</option></select>
@@ -51,12 +57,6 @@ button{cursor:pointer;min-height:48px}.convert{background:#0ea5e9;border:0;font-
   <div class="meta" id="rateInfo">أدخل السعر يدوياً. سيتم حفظه على هذا الجهاز.</div>
  </div>
  <button class="convert" id="convert" type="button">احسب التحويل</button>
- <section class="result" aria-live="polite">
-  <small>المبلغ بعد التحويل</small>
-  <strong id="result">0.00</strong>
-  <small id="resultCurrency">MYR</small>
-  <div class="actions"><button id="copy" type="button">نسخ النتيجة</button><button id="clear" type="button">مسح المبلغ</button></div>
- </section>
  <div class="status" id="status">● جاهز للعمل</div>
  <div class="footer">OSMAN CURRENCY CONVERTER • FREE</div>
 </main>
