@@ -1,170 +1,144 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
+<meta name="description" content="A fast offline currency converter for EGP, MYR, USD and SAR.">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>Osman Currency Converter</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;min-height:100vh;
- font-family:Arial,sans-serif;
- background:#101827;color:#fff;
- display:flex;align-items:center;justify-content:center;
- padding:20px
-}
-.app{
- width:100%;max-width:420px;
- background:#1c293b;border-radius:24px;
- padding:25px;box-shadow:0 15px 50px #0005
-}
-h2{text-align:center;margin:5px 0}
-.sub{text-align:center;color:#9caec4;font-size:13px;margin-bottom:25px}
+body{margin:0;min-height:100vh;font-family:Arial,sans-serif;background:#101827;color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+.app{width:100%;max-width:430px;background:#1c293b;border-radius:24px;padding:25px;box-shadow:0 15px 50px #0005}
+h2{text-align:center;margin:5px 0}.sub{text-align:center;color:#9caec4;font-size:13px;margin-bottom:22px}
 label{display:block;margin:15px 0 8px;color:#cbd5e1;font-size:14px}
-input,select,button{
- width:100%;padding:14px;border-radius:12px;
- border:1px solid #34445a;background:#101827;
- color:white;font-size:16px
-}
-input{outline:none}
-input:focus,select:focus{border-color:#38bdf8}
-.currency-row{display:flex;gap:9px}
-.currency-row select{width:115px}
-.currency-row input{min-width:0;flex:1}
-.swap{
- display:block;width:48px;height:48px;margin:14px auto;
- border-radius:50%;background:#263b52;
- border:1px solid #38bdf8;color:#38bdf8;
- font-size:23px;cursor:pointer
-}
-button.convert{
- background:#0ea5e9;border:0;font-weight:bold;
- margin-top:20px;cursor:pointer
-}
-.result{
- background:#101827;border-radius:15px;
- padding:20px;text-align:center;margin-top:20px
-}
-.result small{color:#94a3b8}
-.result strong{
- display:block;font-size:30px;color:#38bdf8;
- margin-top:10px;overflow-wrap:anywhere
-}
-.rate{margin-top:15px}
-.rate input{margin-top:8px}
-.footer{text-align:center;color:#718096;font-size:11px;margin-top:22px}
+input,select,button{width:100%;padding:14px;border-radius:12px;border:1px solid #34445a;background:#101827;color:white;font-size:16px}
+input{outline:none}input:focus,select:focus{border-color:#38bdf8}
+.currency-row{display:flex;gap:9px}.currency-row select{width:115px}.currency-row input{min-width:0;flex:1}
+.swap{display:block;width:48px;height:48px;margin:14px auto;border-radius:50%;background:#263b52;border:1px solid #38bdf8;color:#38bdf8;font-size:23px;cursor:pointer}
+button{cursor:pointer;min-height:48px}.convert{background:#0ea5e9;border:0;font-weight:bold;margin-top:20px}
+.result{background:#101827;border-radius:15px;padding:20px;text-align:center;margin-top:20px}
+.result small{color:#94a3b8}.result strong{display:block;font-size:30px;color:#38bdf8;margin:10px 0;overflow-wrap:anywhere}
+.actions{display:flex;gap:9px;margin-top:12px}.actions button{font-size:14px;background:#263b52}
+.rate{margin-top:15px}.rate input{margin-top:8px}
+.meta{font-size:12px;color:#94a3b8;margin-top:8px;line-height:1.6}
+.status{text-align:center;font-size:12px;color:#86efac;margin-top:16px}
+.footer{text-align:center;color:#718096;font-size:11px;margin-top:18px}
 </style>
 </head>
 <body>
-<div class="app">
+<main class="app">
  <h2>💱 Osman Converter</h2>
- <div class="sub">Simple • Fast • Free</div>
-
- <label>المبلغ</label>
- <input id="amount" type="number" value="1000" min="0" step="any">
-
- <label>من عملة</label>
+ <div class="sub">Simple • Fast • Free • Offline</div>
+ <label for="amount">المبلغ</label>
+ <input id="amount" type="number" value="1000" min="0" step="any" inputmode="decimal">
+ <label for="from">من عملة</label>
  <div class="currency-row">
-  <select id="from">
-   <option value="EGP">EGP 🇪🇬</option>
-   <option value="MYR">MYR 🇲🇾</option>
-   <option value="USD">USD 🇺🇸</option>
-   <option value="SAR">SAR 🇸🇦</option>
-  </select>
-  <input id="fromRate" type="number" step="any" min="0" readonly>
+  <select id="from"><option value="EGP">EGP 🇪🇬</option><option value="MYR">MYR 🇲🇾</option><option value="USD">USD 🇺🇸</option><option value="SAR">SAR 🇸🇦</option></select>
+  <input id="fromRate" type="text" value="1" readonly aria-label="قيمة العملة الأساسية">
  </div>
-
- <button class="swap" onclick="swapCurrencies()">⇅</button>
-
- <label>إلى عملة</label>
+ <button class="swap" id="swap" type="button" aria-label="عكس العملات">⇅</button>
+ <label for="to">إلى عملة</label>
  <div class="currency-row">
-  <select id="to">
-   <option value="MYR">MYR 🇲🇾</option>
-   <option value="EGP">EGP 🇪🇬</option>
-   <option value="USD">USD 🇺🇸</option>
-   <option value="SAR">SAR 🇸🇦</option>
-  </select>
-  <input id="toRate" type="number" step="any" min="0" readonly>
+  <select id="to"><option value="MYR">MYR 🇲🇾</option><option value="EGP">EGP 🇪🇬</option><option value="USD">USD 🇺🇸</option><option value="SAR">SAR 🇸🇦</option></select>
+  <input id="toRate" type="text" readonly aria-label="قيمة العملة الناتجة">
  </div>
-
  <div class="rate">
-  <label>سعر الصرف (قيمة العملة الثانية مقابل الأولى)</label>
-  <input id="rate" type="number" step="any" min="0" placeholder="أدخل سعر الصرف">
+  <label for="rate">سعر الصرف (كم تساوي العملة الثانية مقابل 1 من الأولى؟)</label>
+  <input id="rate" type="number" step="any" min="0" inputmode="decimal" placeholder="أدخل سعر الصرف">
+  <div class="meta" id="rateInfo">أدخل السعر يدوياً. سيتم حفظه على هذا الجهاز.</div>
  </div>
-
- <button class="convert" onclick="convert()">احسب التحويل</button>
-
- <div class="result">
+ <button class="convert" id="convert" type="button">احسب التحويل</button>
+ <section class="result" aria-live="polite">
   <small>المبلغ بعد التحويل</small>
   <strong id="result">0.00</strong>
   <small id="resultCurrency">MYR</small>
- </div>
-
+  <div class="actions"><button id="copy" type="button">نسخ النتيجة</button><button id="clear" type="button">مسح المبلغ</button></div>
+ </section>
+ <div class="status" id="status">● جاهز للعمل</div>
  <div class="footer">OSMAN CURRENCY CONVERTER • FREE</div>
-</div>
-
+</main>
 <script>
 const $ = id => document.getElementById(id);
-const rates = $('rate');
-const key = 'osmanCurrencyRates';
-
+const STORAGE_KEY = 'osmanCurrencyRates';
 let saved = {};
-try { saved = JSON.parse(localStorage.getItem(key) || '{}'); }
-catch(e) { saved = {}; }
-
-function pairKey(){
- return $('from').value + '_' + $('to').value;
+try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { saved = {}; }
+function pairKey(from=$('from').value,to=$('to').value){ return from + '_' + to; }
+function persist(){ try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch (_) { $('rateInfo').textContent='تعذر حفظ السعر على هذا الجهاز.'; } }
+function format(value){ return Number(value).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}); }
+function showRateInfo(){
+ const item=saved[pairKey()];
+ $('rateInfo').textContent=item
+  ? 'آخر سعر محفوظ: '+item.rate+' • '+new Date(item.updatedAt).toLocaleString('ar-EG')
+  : 'لا يوجد سعر محفوظ لهذا الاتجاه. أدخل السعر يدوياً.';
 }
-
-function loadRate(){
- const key = pairKey();
- rates.value = saved[key] ?? '';
- $('fromRate').value = 1;
- $('toRate').value = rates.value || '';
- $('resultCurrency').textContent = $('to').value;
- $('result').textContent = '0.00';
-}
-
-function convert(){
- const amount = Number($('amount').value);
- const rate = Number(rates.value);
-
- if(!Number.isFinite(amount) || amount < 0 ||
-    !Number.isFinite(rate) || rate <= 0){
-  $('result').textContent = 'أدخل مبلغاً وسعر صرف صحيحاً';
+function calculate(saveRate=false){
+ const amountText=$('amount').value;
+ const amount=Number(amountText);
+ const rate=Number($('rate').value);
+ $('resultCurrency').textContent=$('to').value;
+ $('fromRate').value='1';
+ $('toRate').value=Number.isFinite(rate)&&rate>0?String(rate):'';
+ if(amountText===''||!Number.isFinite(amount)||amount<0||!Number.isFinite(rate)||rate<=0){
+  $('result').textContent='—';
   return;
  }
-
- saved[pairKey()] = rate;
- localStorage.setItem(key,saved[pairKey()]);
- localStorage.setItem('osmanCurrencyRates',JSON.stringify(saved));
-
- const result = amount * rate;
- $('result').textContent = result.toLocaleString('en-US',{
-  minimumFractionDigits:2,
-  maximumFractionDigits:4
- });
- $('resultCurrency').textContent = $('to').value;
- $('toRate').value = rate;
+ if(saveRate){
+  saved[pairKey()]={rate,updatedAt:new Date().toISOString()};
+  persist(); showRateInfo();
+ }
+ $('result').textContent=format(amount*rate);
 }
-
+function loadRate(){
+ const item=saved[pairKey()];
+ $('rate').value=item?item.rate:'';
+ $('resultCurrency').textContent=$('to').value;
+ $('fromRate').value='1';
+ $('toRate').value=item?item.rate:'';
+ showRateInfo();
+ calculate(false);
+}
 function swapCurrencies(){
- const from = $('from');
- const to = $('to');
- const oldFrom = from.value;
- from.value = to.value;
- to.value = oldFrom;
+ const oldFrom=$('from').value,oldTo=$('to').value;
+ const currentRate=Number($('rate').value);
+ const hasRate=$('rate').value!==''&&Number.isFinite(currentRate)&&currentRate>0;
+ if(hasRate){
+  saved[oldTo+'_'+oldFrom]={rate:1/currentRate,updatedAt:new Date().toISOString()};
+  persist();
+ }
+ $('from').value=oldTo;$('to').value=oldFrom;
  loadRate();
 }
-
+async function copyResult(){
+ const value=$('result').textContent+' '+$('resultCurrency').textContent;
+ if(value.startsWith('—')){ $('status').textContent='أدخل مبلغاً وسعر صرف صحيحاً أولاً';return; }
+ try{
+  await navigator.clipboard.writeText(value);
+  $('status').textContent='✓ تم نسخ النتيجة';
+ }catch(_){
+  const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();
+  try{document.execCommand('copy');$('status').textContent='✓ تم نسخ النتيجة';}
+  catch(e){$('status').textContent='تعذر النسخ تلقائياً';}
+  t.remove();
+ }
+}
 $('from').addEventListener('change',loadRate);
 $('to').addEventListener('change',loadRate);
-$('amount').addEventListener('input',convert);
-rates.addEventListener('input',convert);
-
+$('amount').addEventListener('input',()=>calculate(false));
+$('rate').addEventListener('input',()=>calculate(true));
+$('swap').addEventListener('click',swapCurrencies);
+$('convert').addEventListener('click',()=>calculate(true));
+$('copy').addEventListener('click',copyResult);
+$('clear').addEventListener('click',()=>{$('amount').value='';$('result').textContent='0.00';});
 loadRate();
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').then(()=>{$('status').textContent='✓ جاهز للعمل، ويمكن استخدامه Offline بعد أول تحميل';})
+   .catch(()=>{$('status').textContent='تعذر تفعيل وضع Offline تلقائياً';});
+ });
+}else{$('status').textContent='المتصفح لا يدعم التخزين Offline';}
 </script>
 </body>
 </html>
