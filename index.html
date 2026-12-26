@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Osman Currency Converter</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ font-family:Arial,sans-serif;
+ background:#101827;color:#fff;
+ display:flex;align-items:center;justify-content:center;
+ padding:20px
+}
+.app{
+ width:100%;max-width:420px;
+ background:#1c293b;border-radius:24px;
+ padding:25px;box-shadow:0 15px 50px #0005
+}
+h2{text-align:center;margin:5px 0}
+.sub{text-align:center;color:#9caec4;font-size:13px;margin-bottom:25px}
+label{display:block;margin:15px 0 8px;color:#cbd5e1;font-size:14px}
+input,select,button{
+ width:100%;padding:14px;border-radius:12px;
+ border:1px solid #34445a;background:#101827;
+ color:white;font-size:16px
+}
+input{outline:none}
+input:focus,select:focus{border-color:#38bdf8}
+.currency-row{display:flex;gap:9px}
+.currency-row select{width:115px}
+.currency-row input{min-width:0;flex:1}
+.swap{
+ display:block;width:48px;height:48px;margin:14px auto;
+ border-radius:50%;background:#263b52;
+ border:1px solid #38bdf8;color:#38bdf8;
+ font-size:23px;cursor:pointer
+}
+button.convert{
+ background:#0ea5e9;border:0;font-weight:bold;
+ margin-top:20px;cursor:pointer
+}
+.result{
+ background:#101827;border-radius:15px;
+ padding:20px;text-align:center;margin-top:20px
+}
+.result small{color:#94a3b8}
+.result strong{
+ display:block;font-size:30px;color:#38bdf8;
+ margin-top:10px;overflow-wrap:anywhere
+}
+.rate{margin-top:15px}
+.rate input{margin-top:8px}
+.footer{text-align:center;color:#718096;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="app">
+ <h2>💱 Osman Converter</h2>
+ <div class="sub">Simple • Fast • Free</div>
+
+ <label>المبلغ</label>
+ <input id="amount" type="number" value="1000" min="0" step="any">
+
+ <label>من عملة</label>
+ <div class="currency-row">
+  <select id="from">
+   <option value="EGP">EGP 🇪🇬</option>
+   <option value="MYR">MYR 🇲🇾</option>
+   <option value="USD">USD 🇺🇸</option>
+   <option value="SAR">SAR 🇸🇦</option>
+  </select>
+  <input id="fromRate" type="number" step="any" min="0" readonly>
+ </div>
+
+ <button class="swap" onclick="swapCurrencies()">⇅</button>
+
+ <label>إلى عملة</label>
+ <div class="currency-row">
+  <select id="to">
+   <option value="MYR">MYR 🇲🇾</option>
+   <option value="EGP">EGP 🇪🇬</option>
+   <option value="USD">USD 🇺🇸</option>
+   <option value="SAR">SAR 🇸🇦</option>
+  </select>
+  <input id="toRate" type="number" step="any" min="0" readonly>
+ </div>
+
+ <div class="rate">
+  <label>سعر الصرف (قيمة العملة الثانية مقابل الأولى)</label>
+  <input id="rate" type="number" step="any" min="0" placeholder="أدخل سعر الصرف">
+ </div>
+
+ <button class="convert" onclick="convert()">احسب التحويل</button>
+
+ <div class="result">
+  <small>المبلغ بعد التحويل</small>
+  <strong id="result">0.00</strong>
+  <small id="resultCurrency">MYR</small>
+ </div>
+
+ <div class="footer">OSMAN CURRENCY CONVERTER • FREE</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const rates = $('rate');
+const key = 'osmanCurrencyRates';
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(key) || '{}'); }
+catch(e) { saved = {}; }
+
+function pairKey(){
+ return $('from').value + '_' + $('to').value;
+}
+
+function loadRate(){
+ const key = pairKey();
+ rates.value = saved[key] ?? '';
+ $('fromRate').value = 1;
+ $('toRate').value = rates.value || '';
+ $('resultCurrency').textContent = $('to').value;
+ $('result').textContent = '0.00';
+}
+
+function convert(){
+ const amount = Number($('amount').value);
+ const rate = Number(rates.value);
+
+ if(!Number.isFinite(amount) || amount < 0 ||
+    !Number.isFinite(rate) || rate <= 0){
+  $('result').textContent = 'أدخل مبلغاً وسعر صرف صحيحاً';
+  return;
+ }
+
+ saved[pairKey()] = rate;
+ localStorage.setItem(key,saved[pairKey()]);
+ localStorage.setItem('osmanCurrencyRates',JSON.stringify(saved));
+
+ const result = amount * rate;
+ $('result').textContent = result.toLocaleString('en-US',{
+  minimumFractionDigits:2,
+  maximumFractionDigits:4
+ });
+ $('resultCurrency').textContent = $('to').value;
+ $('toRate').value = rate;
+}
+
+function swapCurrencies(){
+ const from = $('from');
+ const to = $('to');
+ const oldFrom = from.value;
+ from.value = to.value;
+ to.value = oldFrom;
+ loadRate();
+}
+
+$('from').addEventListener('change',loadRate);
+$('to').addEventListener('change',loadRate);
+$('amount').addEventListener('input',convert);
+rates.addEventListener('input',convert);
+
+loadRate();
+</script>
+</body>
+</html>
