@@ -135,7 +135,7 @@ $('clear').addEventListener('click',()=>{$('amount').value='';$('result').textCo
 loadRate();
 if('serviceWorker' in navigator){
  window.addEventListener('load',()=>{
-  navigator.serviceWorker.register('./sw.js').then(()=>{$('status').textContent='✓ جاهز للعمل، ويمكن استخدامه Offline بعد أول تحميل';})
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{registration.update();$('status').textContent='✓ جاهز للعمل، ويمكن استخدامه Offline بعد أول تحميل';})
    .catch(()=>{$('status').textContent='تعذر تفعيل وضع Offline تلقائياً';});
  });
 }else{$('status').textContent='المتصفح لا يدعم التخزين Offline';}
